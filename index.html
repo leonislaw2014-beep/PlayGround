@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#08111f" />
+  <title>Stick Clash — pojedynek stickmanów</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1628'/%3E%3Ccircle cx='32' cy='17' r='9' fill='%235fe1ff'/%3E%3Cpath d='M32 26v19M32 32l-12 8M32 32l13-7M32 45l-9 13M32 45l10 13' stroke='%235fe1ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game">
+    <canvas id="canvas" aria-label="Arena walki stickmanów"></canvas>
+
+    <div id="hud">
+      <div class="fighter left">
+        <div class="fighter-head">
+          <span class="tag p">1P</span>
+          <span class="fname">TY</span>
+          <span class="pips" id="pPips"><i></i><i></i></span>
+        </div>
+        <div class="health"><div class="lag" id="pLag"></div><div class="fill" id="pFill"></div></div>
+        <div class="energy" id="pEnergyWrap"><div class="fill" id="pEnergy"></div><span class="elabel" id="pEnergyLabel">SUPER</span></div>
+      </div>
+
+      <div class="center">
+        <div class="timer" id="timerBox"><span id="time">60</span></div>
+        <div class="round-label" id="roundLabel">RUNDA 1/3</div>
+        <div class="tools">
+          <button class="tool" id="pauseBtn" aria-label="Pauza" title="Pauza (Esc)">Ⅱ</button>
+          <button class="tool" id="soundBtn" aria-label="Dźwięk" title="Dźwięk (M)">♪</button>
+        </div>
+      </div>
+
+      <div class="fighter right">
+        <div class="fighter-head">
+          <span class="pips" id="ePips"><i></i><i></i></span>
+          <span class="fname">RYWAL</span>
+          <span class="tag e">CPU</span>
+        </div>
+        <div class="health"><div class="lag" id="eLag"></div><div class="fill" id="eFill"></div></div>
+        <div class="energy" id="eEnergyWrap"><div class="fill" id="eEnergy"></div><span class="elabel" id="eEnergyLabel">SUPER</span></div>
+      </div>
+    </div>
+
+    <div id="combo"><strong id="comboNum">×2</strong><span>KOMBO</span></div>
+    <div id="announce"><span id="announceSub"></span><strong id="announceMain"></strong></div>
+
+    <div id="touch">
+      <div class="pad">
+        <button class="tbtn dir" id="btn-left" aria-label="W lewo">‹</button>
+        <button class="tbtn dir" id="btn-right" aria-label="W prawo">›</button>
+      </div>
+      <div class="actions">
+        <button class="tbtn super" id="btn-super" aria-label="Super cios">⚡</button>
+        <button class="tbtn jump" id="btn-jump" aria-label="Skok">↑</button>
+        <button class="tbtn block" id="btn-block" aria-label="Blok">🛡</button>
+        <button class="tbtn atk" id="btn-atk" aria-label="Atak">J</button>
+      </div>
+    </div>
+
+    <section class="overlay" id="menu">
+      <div class="panel menu-panel">
+        <div class="kicker">ARENA 01 · DACH ŚWIĄTYNI</div>
+        <h1 class="logo"><span>STICK</span><em>CLASH</em></h1>
+        <p class="lead">Szybka walka. Trzy rundy. Jeden mistrz.</p>
+
+        <div class="diff" role="group" aria-label="Poziom trudności">
+          <button class="diff-btn" data-diff="easy">ŁATWY</button>
+          <button class="diff-btn active" data-diff="normal">NORMALNY</button>
+          <button class="diff-btn" data-diff="hard">TRUDNY</button>
+        </div>
+
+        <button class="play" id="playBtn">ROZPOCZNIJ WALKĘ <span>▸</span></button>
+
+        <div class="help">
+          <div><kbd>A</kbd><kbd>D</kbd><span>ruch</span></div>
+          <div><kbd>W</kbd><span>skok</span></div>
+          <div><kbd>J</kbd><span>ciosy i kopniak</span></div>
+          <div><kbd>K</kbd><span>blok</span></div>
+          <div><kbd>E</kbd><span>super cios</span></div>
+        </div>
+        <p class="hint">Naciśnij <b>J</b> trzy razy, aby wyprowadzić kombinację. Super cios wymaga pełnego paska energii.</p>
+      </div>
+    </section>
+
+    <section class="overlay hidden" id="pause">
+      <div class="panel small-panel">
+        <div class="kicker">WALK WIŚCIE ŻYCIE</div>
+        <h2>PAUZA</h2>
+        <button class="play" id="resumeBtn">WZNÓW <span>▸</span></button>
+        <div class="row-btns">
+          <button class="ghost" id="restartBtn">OD NOWA</button>
+          <button class="ghost" id="quitBtn">MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay hidden" id="end">
+      <div class="panel result-panel">
+        <div class="kicker" id="endKicker">KONIEC WALKI</div>
+        <h2 id="result">WYGRAŁEŚ!</h2>
+        <p class="lead" id="summary"></p>
+        <div class="stats">
+          <div><span>RUNDY</span><strong id="statRounds">2 : 0</strong></div>
+          <div><span>CZAS</span><strong id="statTime">0:42</strong></div>
+          <div><span>NAJLEPSZE KOMBO</span><strong id="statCombo">×3</strong></div>
+        </div>
+        <div class="row-btns">
+          <button class="play" id="againBtn">REWANŻ <span>▸</span></button>
+          <button class="ghost" id="menuBtn">MENU</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="js/engine.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
